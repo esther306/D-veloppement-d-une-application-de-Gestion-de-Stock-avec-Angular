@@ -55,4 +55,25 @@ export class AuthService {
     if (!payload) return null;
     return payload.email || payload.sub || payload.username || null;
   }
+
+  getEntrepriseId(): number | null {
+    const token = this.getToken();
+    if (!token) return null;
+    const payload = this.decodeJwtPayload(token);
+    const raw = payload?.idEntreprise;
+    if (raw == null) return null;
+    const n = typeof raw === 'string' ? parseInt(raw, 10) : Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  getRoles(): string[] {
+    const token = this.getToken();
+    if (!token) return [];
+    const payload = this.decodeJwtPayload(token) || {};
+    const val = (payload.roles ?? payload.authorities) as any;
+    if (!val) return [];
+    if (Array.isArray(val)) return val.map((x) => String(x));
+    if (typeof val === 'string') return val.split(',').map((s) => s.trim()).filter(Boolean);
+    return [];
+  }
 }

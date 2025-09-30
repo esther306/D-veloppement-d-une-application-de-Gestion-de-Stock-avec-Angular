@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CommandeClientService, CommandeClientDto } from '../../../core/services/commande-client.service';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-commandes-clients-list',
@@ -52,6 +53,9 @@ import { RouterLink } from '@angular/router';
           <div>
             <label for="clientId" class="block text-sm font-medium text-gray-700 select-none">ID Client</label>
             <input id="clientId" formControlName="clientId" type="number" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('clientId')?.touched && form.get('clientId')?.invalid">
+              <span *ngIf="form.get('clientId')?.errors?.['required']">Client requis.</span>
+            </div>
           </div>
           <div class="md:col-span-2 flex items-center gap-3 mt-2">
             <button [disabled]="form.invalid || saving" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
@@ -66,6 +70,7 @@ import { RouterLink } from '@angular/router';
 export class CommandesClientsListComponent {
   private api = inject(CommandeClientService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   commandes: CommandeClientDto[] = [];
   editing = false;
@@ -74,7 +79,7 @@ export class CommandesClientsListComponent {
 
   form = this.fb.group({
     code: ['', [Validators.required]],
-    clientId: [undefined as number | undefined]
+    clientId: [undefined as number | undefined, [Validators.required]]
   });
 
   constructor() { this.load(); }
@@ -94,7 +99,10 @@ export class CommandesClientsListComponent {
     this.saving = true; this.error = null;
     const dto: CommandeClientDto = {
       code: this.form.value.code!,
-      client: this.form.value.clientId ? { id: this.form.value.clientId } : undefined
+      dateCommande: new Date().toISOString(),
+      etatCommande: 'EN_PREPARATION' as any,
+      client: this.form.value.clientId ? { id: this.form.value.clientId } : undefined,
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
     } as any;
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CommandeFournisseurService, CommandeFournisseurDto } from '../../../core/services/commande-fournisseur.service';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-commandes-fournisseurs-list',
@@ -52,6 +53,9 @@ import { RouterLink } from '@angular/router';
           <div>
             <label for="fournisseurId" class="block text-sm font-medium text-gray-700 select-none">ID Fournisseur</label>
             <input id="fournisseurId" formControlName="fournisseurId" type="number" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('fournisseurId')?.touched && form.get('fournisseurId')?.invalid">
+              <span *ngIf="form.get('fournisseurId')?.errors?.['required']">Fournisseur requis.</span>
+            </div>
           </div>
           <div class="md:col-span-2 flex items-center gap-3 mt-2">
             <button [disabled]="form.invalid || saving" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
@@ -66,6 +70,7 @@ import { RouterLink } from '@angular/router';
 export class CommandesFournisseursListComponent {
   private api = inject(CommandeFournisseurService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   commandes: CommandeFournisseurDto[] = [];
   editing = false;
@@ -74,7 +79,7 @@ export class CommandesFournisseursListComponent {
 
   form = this.fb.group({
     code: ['', [Validators.required]],
-    fournisseurId: [undefined as number | undefined]
+    fournisseurId: [undefined as number | undefined, [Validators.required]]
   });
 
   constructor() { this.load(); }
@@ -94,7 +99,10 @@ export class CommandesFournisseursListComponent {
     this.saving = true; this.error = null;
     const dto: CommandeFournisseurDto = {
       code: this.form.value.code!,
-      fournisseur: this.form.value.fournisseurId ? { id: this.form.value.fournisseurId } : undefined
+      dateCommande: new Date().toISOString(),
+      etatCommande: 'EN_PREPARATION' as any,
+      fournisseur: this.form.value.fournisseurId ? { id: this.form.value.fournisseurId } : undefined,
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
     } as any;
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { LigneVenteDto } from '../../models/ligne-vente.models';
 
 export interface VentesDto {
   id?: number;
@@ -9,6 +10,7 @@ export interface VentesDto {
   dateVente?: string;
   commentaire?: string;
   idEntreprise?: number;
+  ligneVentes?: LigneVenteDto[];
 }
 
 @Injectable({ providedIn: 'root' })

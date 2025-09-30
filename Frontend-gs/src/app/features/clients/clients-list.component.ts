@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ClientService } from '../../core/services/client.service';
 import { ClientDto } from '../../models/client.models';
+import { AuthService } from '../../core/services/auth.service';
+import { PhotoService } from '../../core/services/photo.service';
 
 @Component({
   selector: 'app-clients-list',
@@ -19,6 +21,7 @@ import { ClientDto } from '../../models/client.models';
         <table class="min-w-full text-left text-sm">
           <thead class="bg-gray-50">
             <tr>
+              <th class="px-4 py-3 font-medium text-gray-700">Photo</th>
               <th class="px-4 py-3 font-medium text-gray-700">Nom</th>
               <th class="px-4 py-3 font-medium text-gray-700">Prénom</th>
               <th class="px-4 py-3 font-medium text-gray-700">Email</th>
@@ -28,6 +31,18 @@ import { ClientDto } from '../../models/client.models';
           </thead>
           <tbody>
             <tr *ngFor="let c of clients" class="border-t">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <img *ngIf="c.photo; else noPhotoC" [src]="c.photo" alt="photo" class="h-12 w-12 rounded object-cover border" />
+                  <ng-template #noPhotoC>
+                    <div class="h-12 w-12 rounded bg-gray-100 border flex items-center justify-center text-gray-400">—</div>
+                  </ng-template>
+                  <label class="px-2 py-1 rounded border hover:bg-gray-50 cursor-pointer">
+                    <input type="file" accept="image/*" class="hidden" (change)="onClientPhotoChange(c, $event)" />
+                    Importer
+                  </label>
+                </div>
+              </td>
               <td class="px-4 py-3">{{ c.nom }}</td>
               <td class="px-4 py-3">{{ c.prenom }}</td>
               <td class="px-4 py-3">{{ c.mail }}</td>
@@ -38,7 +53,7 @@ import { ClientDto } from '../../models/client.models';
               </td>
             </tr>
             <tr *ngIf="clients.length === 0" class="border-t">
-              <td colspan="5" class="px-4 py-6 text-center text-gray-500">Aucun client.</td>
+              <td colspan="6" class="px-4 py-6 text-center text-gray-500">Aucun client.</td>
             </tr>
           </tbody>
         </table>
@@ -92,6 +107,8 @@ import { ClientDto } from '../../models/client.models';
 export class ClientsListComponent {
   private api = inject(ClientService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private photoApi = inject(PhotoService);
 
   clients: ClientDto[] = [];
   editing = false;
@@ -157,7 +174,8 @@ export class ClientsListComponent {
         ville: v.ville || undefined,
         codePostale: v.codePostale || undefined,
         pays: v.pays || undefined,
-      }
+      },
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
     };
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },
@@ -171,6 +189,17 @@ export class ClientsListComponent {
     this.api.delete(c.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error = err?.error?.message || 'Suppression impossible'
+    });
+  }
+
+  onClientPhotoChange(c: ClientDto, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files && input.files.length ? input.files[0] : null;
+    if (!file || !c.id) { if (input) input.value = ''; return; }
+    const title = `${c.nom || ''} ${c.prenom || ''}`.trim() || 'client';
+    this.photoApi.upload('client', c.id, file, title).subscribe({
+      next: () => { this.load(); if (input) input.value = ''; },
+      error: (err) => { this.error = err?.error?.message || 'Téléversement impossible'; if (input) input.value = ''; }
     });
   }
 }

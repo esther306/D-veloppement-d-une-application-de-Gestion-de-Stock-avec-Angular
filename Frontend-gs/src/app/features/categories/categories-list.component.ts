@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { CategoryService } from '../../core/services/category.service';
 import { CategoryDto } from '../../models/category.models';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-categories-list',
@@ -72,6 +73,7 @@ import { CategoryDto } from '../../models/category.models';
 export class CategoriesListComponent {
   private api = inject(CategoryService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   categories: CategoryDto[] = [];
   editing = false;
@@ -114,7 +116,12 @@ export class CategoriesListComponent {
     if (this.form.invalid) return;
     this.saving = true;
     this.error = null;
-    const dto: CategoryDto = { id: this.form.value.id!, code: this.form.value.code!, designation: this.form.value.designation! } as any;
+    const dto: CategoryDto = {
+      id: this.form.value.id!,
+      code: this.form.value.code!,
+      designation: this.form.value.designation!,
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
+    } as any;
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },
       error: (err) => { this.saving = false; this.error = err?.error?.message || 'Erreur enregistrement'; }

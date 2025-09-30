@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MvtStkService, MvtStkDto } from '../../core/services/mvtstk.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-mvt-stock',
@@ -81,10 +82,11 @@ import { MvtStkService, MvtStkDto } from '../../core/services/mvtstk.service';
 export class MvtStockComponent {
   private api = inject(MvtStkService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   queryForm = this.fb.group({ articleId: [0, [Validators.required]] });
-  entreeForm = this.fb.group({ quantite: [0, [Validators.required]] });
-  sortieForm = this.fb.group({ quantite: [0, [Validators.required]] });
+  entreeForm = this.fb.group({ quantite: [0, [Validators.required, Validators.min(0.000001)]] });
+  sortieForm = this.fb.group({ quantite: [0, [Validators.required, Validators.min(0.000001)]] });
   correctionForm = this.fb.group({ quantite: [0, [Validators.required]] });
 
   mouvements: MvtStkDto[] = [];
@@ -102,14 +104,26 @@ export class MvtStockComponent {
   doEntree() {
     const id = Number(this.queryForm.value.articleId || 0);
     if (!id || this.entreeForm.invalid) return;
-    const dto: MvtStkDto = { article: { id }, quantite: Number(this.entreeForm.value.quantite || 0), typeMvt: 'ENTREE' } as any;
+    const dto: MvtStkDto = {
+      article: { id },
+      quantite: Number(this.entreeForm.value.quantite || 0),
+      typeMvt: 'ENTREE',
+      dateMvt: new Date().toISOString(),
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
+    } as any;
     this.api.entree(dto).subscribe({ next: () => this.load(), error: (e) => this.error = e?.error?.message || 'Erreur entrée' });
   }
 
   doSortie() {
     const id = Number(this.queryForm.value.articleId || 0);
     if (!id || this.sortieForm.invalid) return;
-    const dto: MvtStkDto = { article: { id }, quantite: Number(this.sortieForm.value.quantite || 0), typeMvt: 'SORTIE' } as any;
+    const dto: MvtStkDto = {
+      article: { id },
+      quantite: Number(this.sortieForm.value.quantite || 0),
+      typeMvt: 'SORTIE',
+      dateMvt: new Date().toISOString(),
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
+    } as any;
     this.api.sortie(dto).subscribe({ next: () => this.load(), error: (e) => this.error = e?.error?.message || 'Erreur sortie' });
   }
 
@@ -117,7 +131,13 @@ export class MvtStockComponent {
     const id = Number(this.queryForm.value.articleId || 0);
     if (!id || this.correctionForm.invalid) return;
     const q = Number(this.correctionForm.value.quantite || 0);
-    const dto: MvtStkDto = { article: { id }, quantite: Math.abs(q), typeMvt: q >= 0 ? 'CORRECTION_POS' : 'CORRECTION_NEG' } as any;
+    const dto: MvtStkDto = {
+      article: { id },
+      quantite: Math.abs(q),
+      typeMvt: q >= 0 ? 'CORRECTION_POS' : 'CORRECTION_NEG',
+      dateMvt: new Date().toISOString(),
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
+    } as any;
     const call = q >= 0 ? this.api.correctionPos(dto) : this.api.correctionNeg(dto);
     call.subscribe({ next: () => this.load(), error: (e) => this.error = e?.error?.message || 'Erreur correction' });
   }

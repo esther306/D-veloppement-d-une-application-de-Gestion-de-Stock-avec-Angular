@@ -10,6 +10,7 @@ export interface CommandeClientDto {
   dateCommande?: string;
   etatCommande?: string;
   client?: { id?: number; nom?: string; prenom?: string };
+  idEntreprise?: number;
 }
 
 @Injectable({ providedIn: 'root' })

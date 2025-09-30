@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { FournisseurService } from '../../core/services/fournisseur.service';
 import { FournisseurDto } from '../../models/fournisseur.models';
+import { AuthService } from '../../core/services/auth.service';
+import { PhotoService } from '../../core/services/photo.service';
 
 @Component({
   selector: 'app-fournisseurs-list',
@@ -19,6 +21,7 @@ import { FournisseurDto } from '../../models/fournisseur.models';
         <table class="min-w-full text-left text-sm">
           <thead class="bg-gray-50">
             <tr>
+              <th class="px-4 py-3 font-medium text-gray-700">Photo</th>
               <th class="px-4 py-3 font-medium text-gray-700">Nom</th>
               <th class="px-4 py-3 font-medium text-gray-700">Prénom</th>
               <th class="px-4 py-3 font-medium text-gray-700">Email</th>
@@ -28,6 +31,18 @@ import { FournisseurDto } from '../../models/fournisseur.models';
           </thead>
           <tbody>
             <tr *ngFor="let f of fournisseurs" class="border-t">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <img *ngIf="f.photo; else noPhotoF" [src]="f.photo" alt="photo" class="h-12 w-12 rounded object-cover border" />
+                  <ng-template #noPhotoF>
+                    <div class="h-12 w-12 rounded bg-gray-100 border flex items-center justify-center text-gray-400">—</div>
+                  </ng-template>
+                  <label class="px-2 py-1 rounded border hover:bg-gray-50 cursor-pointer">
+                    <input type="file" accept="image/*" class="hidden" (change)="onFournisseurPhotoChange(f, $event)" />
+                    Importer
+                  </label>
+                </div>
+              </td>
               <td class="px-4 py-3">{{ f.nom }}</td>
               <td class="px-4 py-3">{{ f.prenom }}</td>
               <td class="px-4 py-3">{{ f.mail }}</td>
@@ -38,7 +53,7 @@ import { FournisseurDto } from '../../models/fournisseur.models';
               </td>
             </tr>
             <tr *ngIf="fournisseurs.length === 0" class="border-t">
-              <td colspan="5" class="px-4 py-6 text-center text-gray-500">Aucun fournisseur.</td>
+              <td colspan="6" class="px-4 py-6 text-center text-gray-500">Aucun fournisseur.</td>
             </tr>
           </tbody>
         </table>
@@ -92,6 +107,8 @@ import { FournisseurDto } from '../../models/fournisseur.models';
 export class FournisseursListComponent {
   private api = inject(FournisseurService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private photoApi = inject(PhotoService);
 
   fournisseurs: FournisseurDto[] = [];
   editing = false;
@@ -157,7 +174,8 @@ export class FournisseursListComponent {
         ville: v.ville || undefined,
         codePostale: v.codePostale || undefined,
         pays: v.pays || undefined,
-      }
+      },
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined
     };
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },
@@ -171,6 +189,17 @@ export class FournisseursListComponent {
     this.api.delete(f.id).subscribe({
       next: () => this.load(),
       error: (err) => this.error = err?.error?.message || 'Suppression impossible'
+    });
+  }
+
+  onFournisseurPhotoChange(f: FournisseurDto, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files && input.files.length ? input.files[0] : null;
+    if (!file || !f.id) { if (input) input.value = ''; return; }
+    const title = `${f.nom || ''} ${f.prenom || ''}`.trim() || 'fournisseur';
+    this.photoApi.upload('fournisseur', f.id, file, title).subscribe({
+      next: () => { this.load(); if (input) input.value = ''; },
+      error: (err) => { this.error = err?.error?.message || 'Téléversement impossible'; if (input) input.value = ''; }
     });
   }
 }

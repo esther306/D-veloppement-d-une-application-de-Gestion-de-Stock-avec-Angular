@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { VentesService, VentesDto } from '../../core/services/ventes.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-ventes-list',
@@ -65,6 +66,7 @@ import { VentesService, VentesDto } from '../../core/services/ventes.service';
 export class VentesListComponent {
   private api = inject(VentesService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
 
   ventes: VentesDto[] = [];
   editing = false;
@@ -92,7 +94,13 @@ export class VentesListComponent {
   save() {
     if (this.form.invalid) return;
     this.saving = true; this.error = null;
-    const dto: VentesDto = { code: this.form.value.code!, commentaire: this.form.value.commentaire || undefined };
+    const dto: VentesDto = {
+      code: this.form.value.code!,
+      commentaire: this.form.value.commentaire || undefined,
+      dateVente: new Date().toISOString(),
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined,
+      ligneVentes: []
+    };
     this.api.save(dto).subscribe({
       next: () => { this.saving = false; this.editing = false; this.load(); },
       error: (err) => { this.saving = false; this.error = err?.error?.message || 'Erreur enregistrement'; }

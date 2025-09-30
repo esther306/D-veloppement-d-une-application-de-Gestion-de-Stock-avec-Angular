@@ -8,6 +8,8 @@ import { CategoryDto } from '../../models/category.models';
 import { LigneVenteDto } from '../../models/ligne-vente.models';
 import { LigneCommandeClientDto } from '../../models/ligne-commande-client.models';
 import { LigneCommandeFournisseurDto } from '../../models/ligne-commande-fournisseur.models';
+import { AuthService } from '../../core/services/auth.service';
+import { PhotoService } from '../../core/services/photo.service';
 
 @Component({
   selector: 'app-articles-list',
@@ -49,6 +51,7 @@ import { LigneCommandeFournisseurDto } from '../../models/ligne-commande-fournis
         <table class="min-w-full text-left text-sm">
           <thead class="bg-gray-50">
             <tr>
+              <th class="px-4 py-3 font-medium text-gray-700">Photo</th>
               <th class="px-4 py-3 font-medium text-gray-700">Code</th>
               <th class="px-4 py-3 font-medium text-gray-700">Désignation</th>
               <th class="px-4 py-3 font-medium text-gray-700">Prix HT</th>
@@ -60,6 +63,18 @@ import { LigneCommandeFournisseurDto } from '../../models/ligne-commande-fournis
           </thead>
           <tbody>
             <tr *ngFor="let a of articles" class="border-t">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <img *ngIf="a.photo; else noPhotoA" [src]="a.photo" alt="photo" class="h-12 w-12 rounded object-cover border" />
+                  <ng-template #noPhotoA>
+                    <div class="h-12 w-12 rounded bg-gray-100 border flex items-center justify-center text-gray-400">—</div>
+                  </ng-template>
+                  <label class="px-2 py-1 rounded border hover:bg-gray-50 cursor-pointer">
+                    <input type="file" accept="image/*" class="hidden" (change)="onArticlePhotoChange(a, $event)" />
+                    Importer
+                  </label>
+                </div>
+              </td>
               <td class="px-4 py-3">{{ a.codeArticle }}</td>
               <td class="px-4 py-3">{{ a.designation }}</td>
               <td class="px-4 py-3">{{ a.prixUnitaireHt }}</td>
@@ -73,7 +88,7 @@ import { LigneCommandeFournisseurDto } from '../../models/ligne-commande-fournis
               </td>
             </tr>
             <tr *ngIf="articles.length === 0" class="border-t">
-              <td colspan="7" class="px-4 py-6 text-center text-gray-500">Aucun article.</td>
+              <td colspan="8" class="px-4 py-6 text-center text-gray-500">Aucun article.</td>
             </tr>
           </tbody>
         </table>
@@ -172,21 +187,37 @@ import { LigneCommandeFournisseurDto } from '../../models/ligne-commande-fournis
           <div>
             <label for="prixUnitaireHt" class="block text-sm font-medium text-gray-700 select-none">Prix HT</label>
             <input id="prixUnitaireHt" formControlName="prixUnitaireHt" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('prixUnitaireHt')?.touched && form.get('prixUnitaireHt')?.invalid">
+              <span *ngIf="form.get('prixUnitaireHt')?.errors?.['required']">Prix HT requis.</span>
+              <span *ngIf="form.get('prixUnitaireHt')?.errors?.['min']">Doit être ≥ 0.</span>
+            </div>
           </div>
           <div>
             <label for="tauxTva" class="block text-sm font-medium text-gray-700 select-none">TVA</label>
             <input id="tauxTva" formControlName="tauxTva" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('tauxTva')?.touched && form.get('tauxTva')?.invalid">
+              <span *ngIf="form.get('tauxTva')?.errors?.['required']">TVA requise.</span>
+              <span *ngIf="form.get('tauxTva')?.errors?.['min']">Doit être ≥ 0.</span>
+            </div>
           </div>
           <div>
             <label for="prixUnitaireTtc" class="block text-sm font-medium text-gray-700 select-none">Prix TTC</label>
-            <input id="prixUnitaireTtc" formControlName="prixUnitaireTtc" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <input id="prixUnitaireTtc" formControlName="prixUnitaireTtc" type="number" step="0.01" [readonly]="true" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 bg-gray-50" />
+            <div class="mt-1 text-sm text-gray-500">Calculé automatiquement: HT × (1 + TVA/100)</div>
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('prixUnitaireTtc')?.touched && form.get('prixUnitaireTtc')?.invalid">
+              <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['required']">Prix TTC requis.</span>
+              <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['min']">Doit être ≥ 0.</span>
+            </div>
           </div>
           <div>
-            <label for="categoryId" class="block text-sm font-medium text-gray-700 select-none">Catégorie</label>
+            <label for="categoryId" class="block text-sm font-medium text-gray-700 select-none">Catégorie <span class="text-red-600">*</span></label>
             <select id="categoryId" [value]="form.value.categoryId" (change)="onCategoryChange($event)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
               <option [value]="null">--</option>
               <option *ngFor="let c of categories" [value]="c.id">{{ c.designation }}</option>
             </select>
+            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('categoryId')?.touched && form.get('categoryId')?.invalid">
+              <span *ngIf="form.get('categoryId')?.errors?.['required']">Catégorie requise.</span>
+            </div>
           </div>
 
           <div class="md:col-span-2 flex items-center gap-3 mt-2">
@@ -203,6 +234,8 @@ export class ArticlesListComponent {
   private api = inject(ArticleService);
   private categoriesApi = inject(CategoryService);
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private photoApi = inject(PhotoService);
 
   categories: CategoryDto[] = [];
   articles: ArticleDto[] = [];
@@ -220,15 +253,17 @@ export class ArticlesListComponent {
     id: [undefined as number | undefined],
     codeArticle: ['', [Validators.required]],
     designation: ['', [Validators.required]],
-    prixUnitaireHt: [undefined as number | undefined],
-    tauxTva: [undefined as number | undefined],
-    prixUnitaireTtc: [undefined as number | undefined],
-    categoryId: [undefined as number | undefined]
+    prixUnitaireHt: [0 as number | undefined, [Validators.required, Validators.min(0)]],
+    tauxTva: [0 as number | undefined, [Validators.required, Validators.min(0)]],
+    prixUnitaireTtc: [0 as number | undefined, [Validators.required, Validators.min(0)]],
+    categoryId: [undefined as number | undefined, [Validators.required]]
   });
 
   constructor() {
     this.load();
     this.categoriesApi.findAll().subscribe({ next: (data) => this.categories = data || [] });
+    this.form.get('prixUnitaireHt')?.valueChanges.subscribe(() => this.computeTtc());
+    this.form.get('tauxTva')?.valueChanges.subscribe(() => this.computeTtc());
   }
 
   load() {
@@ -276,6 +311,7 @@ export class ArticlesListComponent {
       prixUnitaireTtc: a.prixUnitaireTtc as any,
       categoryId: a.category?.id as any
     });
+    this.computeTtc();
     this.editing = true;
   }
 
@@ -302,6 +338,7 @@ export class ArticlesListComponent {
       prixUnitaireHt: v.prixUnitaireHt as any,
       tauxTva: v.tauxTva as any,
       prixUnitaireTtc: v.prixUnitaireTtc as any,
+      idEntreprise: this.auth.getEntrepriseId() ?? undefined,
       category: v.categoryId ? { id: v.categoryId } as any : undefined
     };
     this.api.save(dto).subscribe({
@@ -335,5 +372,25 @@ export class ArticlesListComponent {
     this.ventesHistory = [];
     this.cmdClientHistory = [];
     this.cmdFournisseurHistory = [];
+  }
+
+  private computeTtc() {
+    const ht = Number(this.form.get('prixUnitaireHt')?.value ?? 0);
+    const tva = Number(this.form.get('tauxTva')?.value ?? 0);
+    if (Number.isFinite(ht) && Number.isFinite(tva)) {
+      const ttc = +(ht * (1 + (tva / 100))).toFixed(2);
+      this.form.patchValue({ prixUnitaireTtc: ttc }, { emitEvent: false });
+    }
+  }
+
+  onArticlePhotoChange(a: ArticleDto, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files && input.files.length ? input.files[0] : null;
+    if (!file || !a.id) { if (input) input.value = ''; return; }
+    const title = a.codeArticle || a.designation || 'article';
+    this.photoApi.upload('article', a.id, file, title).subscribe({
+      next: () => { this.load(); if (input) input.value = ''; },
+      error: (err) => { this.error = err?.error?.message || 'Téléversement impossible'; if (input) input.value = ''; }
+    });
   }
 }
