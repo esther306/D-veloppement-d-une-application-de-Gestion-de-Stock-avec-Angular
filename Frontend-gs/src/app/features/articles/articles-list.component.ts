@@ -17,82 +17,141 @@ import { PhotoService } from '../../core/services/photo.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold">Articles</h2>
-        <button (click)="startCreate()" class="px-3 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800">Nouvel article</button>
-      </div>
+    <div class="flex items-center justify-between mb-6">
+  <h2 class="text-xl font-bold text-red-900">Articles</h2>
+  <button
+    (click)="startCreate()"
+    class="px-4 py-2 rounded-lg bg-red-600 bg-red-600/80 text-white font-semibold
+           shadow-md transition duration-300 hover:bg-red-600/100 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+  >
+    Nouvel article
+  </button>
+</div>
 
-      <div class="bg-white border rounded-xl shadow-sm p-4 mb-4">
-        <form [formGroup]="searchForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 select-none">Rechercher par code</label>
-            <div class="mt-1 flex gap-2">
-              <input formControlName="code" type="text" placeholder="Code article" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-              <button type="button" (click)="searchByCode()" class="px-3 py-2 rounded-md border hover:bg-gray-50">Chercher</button>
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 select-none">Filtrer par catégorie</label>
-            <div class="mt-1 flex gap-2">
-              <select formControlName="categoryId" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
-                <option [ngValue]="undefined">Toutes</option>
-                <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.designation }}</option>
-              </select>
-              <button type="button" (click)="filterByCategory()" class="px-3 py-2 rounded-md border hover:bg-gray-50">Filtrer</button>
-            </div>
-          </div>
-          <div class="flex items-end">
-            <button type="button" (click)="resetFilters()" class="px-3 py-2 rounded-md border hover:bg-gray-50">Réinitialiser</button>
-          </div>
-        </form>
-      </div>
 
-      <div class="overflow-x-auto bg-white border rounded-xl shadow-sm">
-        <table class="min-w-full text-left text-sm">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-4 py-3 font-medium text-gray-700">Photo</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Code</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Désignation</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Prix HT</th>
-              <th class="px-4 py-3 font-medium text-gray-700">TVA</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Prix TTC</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Catégorie</th>
-              <th class="px-4 py-3 font-medium text-gray-700 w-40">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let a of articles" class="border-t">
-              <td class="px-4 py-3">
-                <div class="flex items-center gap-3">
-                  <img *ngIf="a.photo; else noPhotoA" [src]="a.photo" alt="photo" class="h-12 w-12 rounded object-cover border" />
-                  <ng-template #noPhotoA>
-                    <div class="h-12 w-12 rounded bg-gray-100 border flex items-center justify-center text-gray-400">—</div>
-                  </ng-template>
-                  <label class="px-2 py-1 rounded border hover:bg-gray-50 cursor-pointer">
-                    <input type="file" accept="image/*" class="hidden" (change)="onArticlePhotoChange(a, $event)" />
-                    Importer
-                  </label>
-                </div>
-              </td>
-              <td class="px-4 py-3">{{ a.codeArticle }}</td>
-              <td class="px-4 py-3">{{ a.designation }}</td>
-              <td class="px-4 py-3">{{ a.prixUnitaireHt }}</td>
-              <td class="px-4 py-3">{{ a.tauxTva }}</td>
-              <td class="px-4 py-3">{{ a.prixUnitaireTtc }}</td>
-              <td class="px-4 py-3">{{ a.category?.designation }}</td>
-              <td class="px-4 py-3 space-x-2">
-                <button (click)="startEdit(a)" class="px-2 py-1 rounded border hover:bg-gray-50">Éditer</button>
-                <button (click)="remove(a)" class="px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">Supprimer</button>
-                <button (click)="showHistory(a)" class="px-2 py-1 rounded border border-indigo-300 text-indigo-700 hover:bg-indigo-50">Historique</button>
-              </td>
-            </tr>
-            <tr *ngIf="articles.length === 0" class="border-t">
-              <td colspan="8" class="px-4 py-6 text-center text-gray-500">Aucun article.</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="bg-white border rounded-xl shadow-md p-6 mb-6">
+  <form [formGroup]="searchForm" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div>
+      <label class="block text-sm font-semibold text-red-700 select-none mb-1">Rechercher par code</label>
+      <div class="mt-1 flex gap-3">
+        <input
+          formControlName="code"
+          type="text"
+          placeholder="Code article"
+          class="block w-full rounded-lg border border-red-300 bg-red-50/30 text-red-900 shadow-sm
+                 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition"
+        />
+        <button
+          type="button"
+          (click)="searchByCode()"
+          class="px-4 py-2 rounded-lg border border-red-400 text-red-700 font-semibold
+                 hover:bg-red-100 hover:border-red-500 transition"
+        >
+          Chercher
+        </button>
       </div>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-red-700 select-none mb-1">Filtrer par catégorie</label>
+      <div class="mt-1 flex gap-3">
+        <select
+          formControlName="categoryId"
+          class="block w-full rounded-lg border border-red-300 bg-red-50/30 text-red-900 shadow-sm
+                 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition"
+        >
+          <option [ngValue]="undefined" class="text-red-700/70">Toutes</option>
+          <option *ngFor="let c of categories" [ngValue]="c.id" class="text-red-900">
+            {{ c.designation }}
+          </option>
+        </select>
+        <button
+          type="button"
+          (click)="filterByCategory()"
+          class="px-4 py-2 rounded-lg border border-red-400 text-red-700 font-semibold
+                 hover:bg-red-100 hover:border-red-500 transition"
+        >
+          Filtrer
+        </button>
+      </div>
+    </div>
+    <div class="flex items-end">
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="w-full md:w-auto px-6 py-2 rounded-lg border border-red-400 text-red-700 font-semibold
+               hover:bg-red-100 hover:border-red-500 transition"
+      >
+        Réinitialiser
+      </button>
+    </div>
+  </form>
+</div>
+<div class="overflow-x-auto bg-white border rounded-xl shadow-md">
+  <table class="min-w-full text-left text-sm font-semibold text-red-900">
+    <thead class="bg-red-50/40 border-b border-red-200">
+      <tr>
+        <th class="px-5 py-4">Photo</th>
+        <th class="px-5 py-4">Code</th>
+        <th class="px-5 py-4">Désignation</th>
+        <th class="px-5 py-4">Prix HT</th>
+        <th class="px-5 py-4">TVA</th>
+        <th class="px-5 py-4">Prix TTC</th>
+        <th class="px-5 py-4">Catégorie</th>
+        <th class="px-5 py-4 w-44">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of articles" class="border-t border-red-100 hover:bg-red-50/30 transition-colors duration-200">
+        <td class="px-5 py-3 align-middle">
+          <div class="flex items-center gap-3">
+            <img
+              *ngIf="a.photo; else noPhotoA"
+              [src]="a.photo"
+              alt="photo"
+              class="h-12 w-12 rounded-lg object-cover border border-red-200"
+            />
+            <ng-template #noPhotoA>
+              <div class="h-12 w-12 rounded-lg bg-red-50/40 border border-red-200 flex items-center justify-center text-red-300 font-bold">—</div>
+            </ng-template>
+          </div>
+        </td>
+        <td class="px-5 py-3 align-middle">{{ a.codeArticle }}</td>
+        <td class="px-5 py-3 align-middle">{{ a.designation }}</td>
+        <td class="px-5 py-3 align-middle">{{ a.prixUnitaireHt }}</td>
+        <td class="px-5 py-3 align-middle">{{ a.tauxTva }}</td>
+        <td class="px-5 py-3 align-middle">{{ a.prixUnitaireTtc }}</td>
+        <td class="px-5 py-3 align-middle">{{ a.category?.designation }}</td>
+        <td class="px-5 py-3 align-middle space-x-3">
+          <button
+            (click)="startEdit(a)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-orange-400 text-orange-700 bg-white font-semibold
+                   hover:bg-orange-600 hover:text-white transition-colors duration-200"
+          >
+            Éditer
+          </button>
+          <button
+            (click)="remove(a)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-red-500 text-red-600 bg-white font-semibold
+                   hover:bg-red-600 hover:text-white transition-colors duration-200"
+          >
+            Supprimer
+          </button>
+          <button
+            (click)="showHistory(a)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-blue-400 text-blue-700 bg-white font-semibold
+                   hover:bg-blue-600 hover:text-white transition-colors duration-200"
+          >
+            Historique
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="articles.length === 0" class="border-t border-red-100">
+        <td colspan="8" class="px-5 py-6 text-center text-red-400 italic">Aucun article.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 
       <div *ngIf="selectedArticle" class="mt-6 space-y-6">
         <div class="flex items-center justify-between">
@@ -166,67 +225,138 @@ import { PhotoService } from '../../core/services/photo.service';
         </div>
       </div>
 
-      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-sm p-4">
-        <h3 class="font-semibold mb-4">{{ form.value.id ? 'Modifier' : 'Créer' }} un article</h3>
-        <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input type="hidden" formControlName="id" />
-          <div>
-            <label for="codeArticle" class="block text-sm font-medium text-gray-700 select-none">Code <span class="text-red-600">*</span></label>
-            <input id="codeArticle" formControlName="codeArticle" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('codeArticle')?.touched && form.get('codeArticle')?.invalid">
-              <span *ngIf="form.get('codeArticle')?.errors?.['required']">Code requis.</span>
-            </div>
-          </div>
-          <div>
-            <label for="designation" class="block text-sm font-medium text-gray-700 select-none">Désignation <span class="text-red-600">*</span></label>
-            <input id="designation" formControlName="designation" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('designation')?.touched && form.get('designation')?.invalid">
-              <span *ngIf="form.get('designation')?.errors?.['required']">Désignation requise.</span>
-            </div>
-          </div>
-          <div>
-            <label for="prixUnitaireHt" class="block text-sm font-medium text-gray-700 select-none">Prix HT</label>
-            <input id="prixUnitaireHt" formControlName="prixUnitaireHt" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('prixUnitaireHt')?.touched && form.get('prixUnitaireHt')?.invalid">
-              <span *ngIf="form.get('prixUnitaireHt')?.errors?.['required']">Prix HT requis.</span>
-              <span *ngIf="form.get('prixUnitaireHt')?.errors?.['min']">Doit être ≥ 0.</span>
-            </div>
-          </div>
-          <div>
-            <label for="tauxTva" class="block text-sm font-medium text-gray-700 select-none">TVA</label>
-            <input id="tauxTva" formControlName="tauxTva" type="number" step="0.01" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('tauxTva')?.touched && form.get('tauxTva')?.invalid">
-              <span *ngIf="form.get('tauxTva')?.errors?.['required']">TVA requise.</span>
-              <span *ngIf="form.get('tauxTva')?.errors?.['min']">Doit être ≥ 0.</span>
-            </div>
-          </div>
-          <div>
-            <label for="prixUnitaireTtc" class="block text-sm font-medium text-gray-700 select-none">Prix TTC</label>
-            <input id="prixUnitaireTtc" formControlName="prixUnitaireTtc" type="number" step="0.01" [readonly]="true" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 bg-gray-50" />
-            <div class="mt-1 text-sm text-gray-500">Calculé automatiquement: HT × (1 + TVA/100)</div>
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('prixUnitaireTtc')?.touched && form.get('prixUnitaireTtc')?.invalid">
-              <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['required']">Prix TTC requis.</span>
-              <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['min']">Doit être ≥ 0.</span>
-            </div>
-          </div>
-          <div>
-            <label for="categoryId" class="block text-sm font-medium text-gray-700 select-none">Catégorie <span class="text-red-600">*</span></label>
-            <select id="categoryId" [value]="form.value.categoryId" (change)="onCategoryChange($event)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
-              <option [value]="null">--</option>
-              <option *ngFor="let c of categories" [value]="c.id">{{ c.designation }}</option>
-            </select>
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('categoryId')?.touched && form.get('categoryId')?.invalid">
-              <span *ngIf="form.get('categoryId')?.errors?.['required']">Catégorie requise.</span>
-            </div>
-          </div>
-
-          <div class="md:col-span-2 flex items-center gap-3 mt-2">
-            <button [disabled]="form.invalid || saving" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
-            <button type="button" (click)="cancel()" class="px-4 py-2 rounded-md border hover:bg-gray-50">Annuler</button>
-          </div>
-        </form>
-        <p *ngIf="error" class="mt-3 text-sm text-red-600">{{ error }}</p>
+      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-md p-6">
+  <h3 class="font-bold mb-5 text-orange-700 text-lg">{{ form.value.id ? 'Modifier' : 'Créer' }} un article</h3>
+  <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <input type="hidden" formControlName="id" />
+    <div>
+      <label for="codeArticle" class="block text-sm font-semibold text-orange-600 select-none mb-1">
+        Code <span class="text-orange-500">*</span>
+      </label>
+      <input
+        id="codeArticle"
+        formControlName="codeArticle"
+        type="text"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('codeArticle')?.touched && form.get('codeArticle')?.invalid">
+        <span *ngIf="form.get('codeArticle')?.errors?.['required']">Code requis.</span>
       </div>
+    </div>
+    <div>
+      <label for="designation" class="block text-sm font-semibold text-orange-600 select-none mb-1">
+        Désignation <span class="text-orange-500">*</span>
+      </label>
+      <input
+        id="designation"
+        formControlName="designation"
+        type="text"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('designation')?.touched && form.get('designation')?.invalid">
+        <span *ngIf="form.get('designation')?.errors?.['required']">Désignation requise.</span>
+      </div>
+    </div>
+    <div>
+      <label for="prixUnitaireHt" class="block text-sm font-semibold text-orange-600 select-none mb-1">Prix HT</label>
+      <input
+        id="prixUnitaireHt"
+        formControlName="prixUnitaireHt"
+        type="number"
+        step="0.01"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('prixUnitaireHt')?.touched && form.get('prixUnitaireHt')?.invalid">
+        <span *ngIf="form.get('prixUnitaireHt')?.errors?.['required']">Prix HT requis.</span>
+        <span *ngIf="form.get('prixUnitaireHt')?.errors?.['min']">Doit être ≥ 0.</span>
+      </div>
+    </div>
+    <div>
+      <label for="tauxTva" class="block text-sm font-semibold text-orange-600 select-none mb-1">TVA</label>
+      <input
+        id="tauxTva"
+        formControlName="tauxTva"
+        type="number"
+        step="0.01"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('tauxTva')?.touched && form.get('tauxTva')?.invalid">
+        <span *ngIf="form.get('tauxTva')?.errors?.['required']">TVA requise.</span>
+        <span *ngIf="form.get('tauxTva')?.errors?.['min']">Doit être ≥ 0.</span>
+      </div>
+    </div>
+    <div>
+      <label for="prixUnitaireTtc" class="block text-sm font-semibold text-orange-600 select-none mb-1">Prix TTC</label>
+      <input
+        id="prixUnitaireTtc"
+        formControlName="prixUnitaireTtc"
+        type="number"
+        step="0.01"
+        [readonly]="true"
+        class="mt-1 block w-full rounded-lg border border-orange-200 bg-beige-50 placeholder-orange-300 text-orange-900 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-xs text-orange-500 italic">Calculé automatiquement: HT × (1 + TVA/100)</div>
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('prixUnitaireTtc')?.touched && form.get('prixUnitaireTtc')?.invalid">
+        <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['required']">Prix TTC requis.</span>
+        <span *ngIf="form.get('prixUnitaireTtc')?.errors?.['min']">Doit être ≥ 0.</span>
+      </div>
+    </div>
+    <div>
+      <label for="categoryId" class="block text-sm font-semibold text-orange-600 select-none mb-1">
+        Catégorie <span class="text-orange-500">*</span>
+      </label>
+      <select
+        id="categoryId"
+        [value]="form.value.categoryId"
+        (change)="onCategoryChange($event)"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      >
+        <option [value]="null" class="text-orange-700/70">--</option>
+        <option *ngFor="let c of categories" [value]="c.id" class="text-orange-900">{{ c.designation }}</option>
+      </select>
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('categoryId')?.touched && form.get('categoryId')?.invalid">
+        <span *ngIf="form.get('categoryId')?.errors?.['required']">Catégorie requise.</span>
+      </div>
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="block text-sm font-semibold text-orange-600 select-none mb-1">Photo</label>
+      <input
+        type="file"
+        accept="image/*"
+        (change)="onArticleFormPhotoChange($event)"
+        class="mt-1 block w-full text-sm text-orange-900"
+      />
+      <div class="mt-1 text-xs text-orange-500 italic">Optionnelle. Sera téléversée après l'enregistrement.</div>
+    </div>
+
+    <div class="md:col-span-2 flex items-center gap-4 mt-4">
+      <button
+        [disabled]="form.invalid || saving"
+        class="px-5 py-2 rounded-lg bg-orange-600 text-white font-semibold shadow-md
+               hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-5 py-2 rounded-lg border border-orange-300 text-orange-700 font-semibold
+               hover:bg-orange-100 transition"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+  <p *ngIf="error" class="mt-4 text-sm text-orange-600 font-semibold">{{ error }}</p>
+</div>
+
     </section>
   `
 })
@@ -243,6 +373,7 @@ export class ArticlesListComponent {
   editing = false;
   saving = false;
   error: string | null = null;
+  articlePhotoFile: File | null = null;
 
   selectedArticle: ArticleDto | null = null;
   ventesHistory: LigneVenteDto[] = [];
@@ -298,6 +429,7 @@ export class ArticlesListComponent {
 
   startCreate() {
     this.form.reset({ id: undefined, codeArticle: '', designation: '', prixUnitaireHt: undefined, tauxTva: undefined, prixUnitaireTtc: undefined, categoryId: undefined });
+    this.articlePhotoFile = null;
     this.editing = true;
   }
 
@@ -313,6 +445,7 @@ export class ArticlesListComponent {
     });
     this.computeTtc();
     this.editing = true;
+    this.articlePhotoFile = null;
   }
 
   onCategoryChange(event: Event) {
@@ -342,7 +475,15 @@ export class ArticlesListComponent {
       category: v.categoryId ? { id: v.categoryId } as any : undefined
     };
     this.api.save(dto).subscribe({
-      next: () => { this.saving = false; this.editing = false; this.load(); },
+      next: (saved) => {
+        const finalize = () => { this.saving = false; this.editing = false; this.load(); this.articlePhotoFile = null; };
+        if (this.articlePhotoFile && saved?.id) {
+          const title = dto.codeArticle || dto.designation || 'article';
+          this.photoApi.upload('article', saved.id!, this.articlePhotoFile, title!).subscribe({ next: finalize, error: finalize });
+        } else {
+          finalize();
+        }
+      },
       error: (err) => { this.saving = false; this.error = err?.error?.message || 'Erreur enregistrement'; }
     });
   }
@@ -383,14 +524,8 @@ export class ArticlesListComponent {
     }
   }
 
-  onArticlePhotoChange(a: ArticleDto, e: Event) {
+  onArticleFormPhotoChange(e: Event) {
     const input = e.target as HTMLInputElement;
-    const file = input.files && input.files.length ? input.files[0] : null;
-    if (!file || !a.id) { if (input) input.value = ''; return; }
-    const title = a.codeArticle || a.designation || 'article';
-    this.photoApi.upload('article', a.id, file, title).subscribe({
-      next: () => { this.load(); if (input) input.value = ''; },
-      error: (err) => { this.error = err?.error?.message || 'Téléversement impossible'; if (input) input.value = ''; }
-    });
+    this.articlePhotoFile = input.files && input.files.length ? input.files[0] : null;
   }
 }

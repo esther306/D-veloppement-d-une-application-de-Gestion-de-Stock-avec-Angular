@@ -9,34 +9,64 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <section class="max-w-xl">
-      <h2 class="text-xl font-semibold mb-4">Changer le mot de passe</h2>
-      <div class="text-sm text-gray-600 mb-3" *ngIf="currentEmail">Connecté en tant que <strong>{{ currentEmail }}</strong></div>
+    <section class="max-w-md mx-auto bg-beige-50 p-6 rounded-xl shadow-md">
+  <h2 class="text-2xl font-bold mb-6 text-[rgb(115,14,81)] text-center">Changer le mot de passe</h2>
+  
+  <div class="text-sm text-gray-600 mb-5 text-center" *ngIf="currentEmail">
+    Connecté en tant que <strong class="text-[rgb(115,14,81)]">{{ currentEmail }}</strong>
+  </div>
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
-        <div>
-          <label for="motDePasse" class="block text-sm font-medium text-gray-700 select-none">Nouveau mot de passe <span class="text-red-600">*</span></label>
-          <input id="motDePasse" type="password" formControlName="motDePasse" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          <div class="mt-1 text-sm text-red-600" *ngIf="form.get('motDePasse')?.touched && form.get('motDePasse')?.invalid">
-            <span *ngIf="form.get('motDePasse')?.errors?.['required']">Requis.</span>
-            <span *ngIf="form.get('motDePasse')?.errors?.['minlength']">Minimum 6 caractères.</span>
-          </div>
-        </div>
-        <div>
-          <label for="confirmMotDePasse" class="block text-sm font-medium text-gray-700 select-none">Confirmation <span class="text-red-600">*</span></label>
-          <input id="confirmMotDePasse" type="password" formControlName="confirmMotDePasse" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          <div class="mt-1 text-sm text-red-600" *ngIf="form.get('confirmMotDePasse')?.touched && form.get('confirmMotDePasse')?.invalid">
-            <span *ngIf="form.get('confirmMotDePasse')?.errors?.['required']">Requis.</span>
-            <span *ngIf="form.errors?.['mismatch']">Les mots de passe ne correspondent pas.</span>
-          </div>
-        </div>
-        <button [disabled]="form.invalid || loading" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">
-          {{ loading ? 'Mise à jour...' : 'Mettre à jour' }}
-        </button>
-        <div *ngIf="message" class="mt-3 text-sm text-emerald-700">{{ message }}</div>
-        <div *ngIf="error" class="mt-3 text-sm text-red-600">{{ error }}</div>
-      </form>
-    </section>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+    <div>
+      <label for="motDePasse" class="block text-sm font-semibold text-[rgb(115,14,81)] select-none mb-1">
+        Nouveau mot de passe <span class="text-red-600">*</span>
+      </label>
+      <input
+        id="motDePasse"
+        type="password"
+        formControlName="motDePasse"
+        class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-[rgb(115,14,81)] placeholder-gray-400 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-[rgb(115,14,81)] focus:border-[rgb(115,14,81)] transition"
+        placeholder="Entrez votre nouveau mot de passe"
+      />
+      <div class="mt-1 text-sm text-red-600" *ngIf="form.get('motDePasse')?.touched && form.get('motDePasse')?.invalid">
+        <span *ngIf="form.get('motDePasse')?.errors?.['required']">Requis.</span>
+        <span *ngIf="form.get('motDePasse')?.errors?.['minlength']">Minimum 6 caractères.</span>
+      </div>
+    </div>
+
+    <div>
+      <label for="confirmMotDePasse" class="block text-sm font-semibold text-[rgb(115,14,81)] select-none mb-1">
+        Confirmation <span class="text-red-600">*</span>
+      </label>
+      <input
+        id="confirmMotDePasse"
+        type="password"
+        formControlName="confirmMotDePasse"
+        class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-[rgb(115,14,81)] placeholder-gray-400 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-[rgb(115,14,81)] focus:border-[rgb(115,14,81)] transition"
+        placeholder="Confirmez votre mot de passe"
+      />
+      <div class="mt-1 text-sm text-red-600" *ngIf="form.get('confirmMotDePasse')?.touched && form.get('confirmMotDePasse')?.invalid">
+        <span *ngIf="form.get('confirmMotDePasse')?.errors?.['required']">Requis.</span>
+        <span *ngIf="form.errors?.['mismatch']">Les mots de passe ne correspondent pas.</span>
+      </div>
+    </div>
+
+    <button
+      [disabled]="form.invalid || loading"
+      class="w-full px-4 py-3 rounded-lg bg-[rgb(115,14,81)] text-white font-semibold shadow-md
+             hover:bg-[rgb(96,11,67)] disabled:opacity-50 disabled:cursor-not-allowed transition"
+    >
+      {{ loading ? 'Mise à jour...' : 'Mettre à jour' }}
+    </button>
+
+    <div *ngIf="message" class="mt-4 text-sm text-emerald-700 text-center font-semibold">{{ message }}</div>
+    <div *ngIf="error" class="mt-4 text-sm text-red-600 text-center font-semibold">{{ error }}</div>
+  </form>
+</section>
+
+
   `
 })
 export class ChangePasswordComponent {

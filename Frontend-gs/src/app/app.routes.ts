@@ -10,7 +10,6 @@ import { ClientsListComponent } from './features/clients/clients-list.component'
 import { FournisseursListComponent } from './features/fournisseurs/fournisseurs-list.component';
 import { VentesListComponent } from './features/ventes/ventes-list.component';
 import { MvtStockComponent } from './features/mvt/mvt-stock.component';
-import { PhotosUploadComponent } from './features/photos/photos-upload.component';
 import { ChangePasswordComponent } from './features/users/change-password.component';
 
 export const routes: Routes = [
@@ -29,7 +28,6 @@ export const routes: Routes = [
       { path: 'fournisseurs', component: FournisseursListComponent },
       { path: 'ventes', component: VentesListComponent },
       { path: 'mvt-stock', component: MvtStockComponent },
-      { path: 'photos', component: PhotosUploadComponent },
       { path: 'change-password', component: ChangePasswordComponent },
       // Placeholders for upcoming features
       { path: 'commandes-clients', loadComponent: () => import('./features/orders/clients/commandes-clients-list.component').then(m => m.CommandesClientsListComponent) },

@@ -12,95 +12,199 @@ import { PhotoService } from '../../core/services/photo.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold">Fournisseurs</h2>
-        <button (click)="startCreate()" class="px-3 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800">Nouveau fournisseur</button>
+    <div class="flex items-center justify-between mb-6">
+  <h2 class="text-xl font-bold text-green-900">Fournisseurs</h2>
+  <button
+    (click)="startCreate()"
+    class="px-4 py-2 rounded-lg bg-green-700 bg-opacity-80 text-white font-semibold
+           shadow-md transition duration-300 hover:bg-opacity-100 focus:outline-none focus:ring-2 focus:ring-green-500"
+  >
+    Nouveau fournisseur
+  </button>
+</div>
+
+<div class="overflow-x-auto bg-beige-50 border border-green-200 rounded-xl shadow-lg">
+  <table class="min-w-full text-left text-sm font-semibold text-green-900">
+    <thead class="bg-green-100 bg-opacity-40 border-b border-green-300">
+      <tr>
+        <th class="px-6 py-4">Photo</th>
+        <th class="px-6 py-4">Nom</th>
+        <th class="px-6 py-4">Prénom</th>
+        <th class="px-6 py-4">Email</th>
+        <th class="px-6 py-4">Téléphone</th>
+        <th class="px-6 py-4 w-44">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let f of fournisseurs"
+        class="border-t border-green-200 hover:bg-green-100 hover:bg-opacity-30 transition-colors duration-200"
+      >
+        <td class="px-6 py-4 align-middle">
+          <div class="flex items-center gap-3">
+            <img
+              *ngIf="f.photo; else noPhotoF"
+              [src]="f.photo"
+              alt="photo"
+              class="h-12 w-12 rounded-lg object-cover border border-green-300"
+            />
+            <ng-template #noPhotoF>
+              <div
+                class="h-12 w-12 rounded-lg bg-green-50 border border-green-300 flex items-center justify-center text-green-400 font-semibold"
+              >
+                —
+              </div>
+            </ng-template>
+          </div>
+        </td>
+        <td class="px-6 py-4 align-middle">{{ f.nom }}</td>
+        <td class="px-6 py-4 align-middle">{{ f.prenom }}</td>
+        <td class="px-6 py-4 align-middle">{{ f.mail }}</td>
+        <td class="px-6 py-4 align-middle">{{ f.numTel }}</td>
+        <td class="px-6 py-4 align-middle space-x-3">
+          <button
+            (click)="startEdit(f)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-orange-400 text-orange-700 bg-white font-semibold
+                   hover:bg-orange-600 hover:text-white transition-colors duration-200"
+          >
+            Éditer
+          </button>
+          <button
+            (click)="remove(f)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-red-500 text-red-600 bg-white font-semibold
+                   hover:bg-red-600 hover:text-white transition-colors duration-200"
+          >
+            Supprimer
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="fournisseurs.length === 0" class="border-t border-green-200">
+        <td colspan="6" class="px-6 py-8 text-center text-green-600 italic">
+          Aucun fournisseur.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-md p-6">
+  <h3 class="font-bold mb-5 text-orange-700 text-lg">{{ form.value.id ? 'Modifier' : 'Créer' }} un fournisseur</h3>
+  <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <input type="hidden" formControlName="id" />
+    <div>
+      <label for="nom" class="block text-sm font-semibold text-orange-600 select-none mb-1">
+        Nom <span class="text-orange-500">*</span>
+      </label>
+      <input
+        id="nom"
+        formControlName="nom"
+        type="text"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('nom')?.touched && form.get('nom')?.invalid">
+        <span *ngIf="form.get('nom')?.errors?.['required']">Nom requis.</span>
       </div>
+    </div>
+    <div>
+      <label for="prenom" class="block text-sm font-semibold text-orange-600 select-none mb-1">Prénom</label>
+      <input
+        id="prenom"
+        formControlName="prenom"
+        type="text"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+    </div>
+    <div>
+      <label for="mail" class="block text-sm font-semibold text-orange-600 select-none mb-1">Email</label>
+      <input
+        id="mail"
+        formControlName="mail"
+        type="email"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+    </div>
+    <div>
+      <label for="numTel" class="block text-sm font-semibold text-orange-600 select-none mb-1">Téléphone</label>
+      <input
+        id="numTel"
+        formControlName="numTel"
+        type="tel"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+    </div>
 
-      <div class="overflow-x-auto bg-white border rounded-xl shadow-sm">
-        <table class="min-w-full text-left text-sm">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-4 py-3 font-medium text-gray-700">Photo</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Nom</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Prénom</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Email</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Téléphone</th>
-              <th class="px-4 py-3 font-medium text-gray-700 w-40">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let f of fournisseurs" class="border-t">
-              <td class="px-4 py-3">
-                <div class="flex items-center gap-3">
-                  <img *ngIf="f.photo; else noPhotoF" [src]="f.photo" alt="photo" class="h-12 w-12 rounded object-cover border" />
-                  <ng-template #noPhotoF>
-                    <div class="h-12 w-12 rounded bg-gray-100 border flex items-center justify-center text-gray-400">—</div>
-                  </ng-template>
-                  <label class="px-2 py-1 rounded border hover:bg-gray-50 cursor-pointer">
-                    <input type="file" accept="image/*" class="hidden" (change)="onFournisseurPhotoChange(f, $event)" />
-                    Importer
-                  </label>
-                </div>
-              </td>
-              <td class="px-4 py-3">{{ f.nom }}</td>
-              <td class="px-4 py-3">{{ f.prenom }}</td>
-              <td class="px-4 py-3">{{ f.mail }}</td>
-              <td class="px-4 py-3">{{ f.numTel }}</td>
-              <td class="px-4 py-3 space-x-2">
-                <button (click)="startEdit(f)" class="px-2 py-1 rounded border hover:bg-gray-50">Éditer</button>
-                <button (click)="remove(f)" class="px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">Supprimer</button>
-              </td>
-            </tr>
-            <tr *ngIf="fournisseurs.length === 0" class="border-t">
-              <td colspan="6" class="px-4 py-6 text-center text-gray-500">Aucun fournisseur.</td>
-            </tr>
-          </tbody>
-        </table>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-semibold text-orange-600 select-none mb-1">Adresse</label>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-1">
+        <input
+          placeholder="Adresse 1"
+          formControlName="adresse1"
+          class="block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+                 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+        />
+        <input
+          placeholder="Adresse 2"
+          formControlName="adresse2"
+          class="block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+                 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+        />
+        <input
+          placeholder="Ville"
+          formControlName="ville"
+          class="block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+                 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+        />
+        <input
+          placeholder="Code postal"
+          formControlName="codePostale"
+          class="block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+                 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+        />
+        <input
+          placeholder="Pays"
+          formControlName="pays"
+          class="block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900 md:col-span-2
+                 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+        />
       </div>
+    </div>
 
-      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-sm p-4">
-        <h3 class="font-semibold mb-4">{{ form.value.id ? 'Modifier' : 'Créer' }} un fournisseur</h3>
-        <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input type="hidden" formControlName="id" />
-          <div>
-            <label for="nom" class="block text-sm font-medium text-gray-700 select-none">Nom <span class="text-red-600">*</span></label>
-            <input id="nom" formControlName="nom" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('nom')?.touched && form.get('nom')?.invalid">
-              <span *ngIf="form.get('nom')?.errors?.['required']">Nom requis.</span>
-            </div>
-          </div>
-          <div>
-            <label for="prenom" class="block text-sm font-medium text-gray-700 select-none">Prénom</label>
-            <input id="prenom" formControlName="prenom" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
-          <div>
-            <label for="mail" class="block text-sm font-medium text-gray-700 select-none">Email</label>
-            <input id="mail" formControlName="mail" type="email" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
-          <div>
-            <label for="numTel" class="block text-sm font-medium text-gray-700 select-none">Téléphone</label>
-            <input id="numTel" formControlName="numTel" type="tel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-semibold text-orange-600 select-none mb-1">Photo</label>
+      <input
+        type="file"
+        accept="image/*"
+        (change)="onFournisseurFormPhotoChange($event)"
+        class="mt-1 block w-full text-sm text-orange-900"
+      />
+      <div class="mt-1 text-xs text-orange-500 italic">Optionnelle. Sera téléversée après l'enregistrement.</div>
+    </div>
 
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 select-none">Adresse</label>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-1">
-              <input placeholder="Adresse 1" formControlName="adresse1" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-              <input placeholder="Adresse 2" formControlName="adresse2" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-              <input placeholder="Ville" formControlName="ville" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-              <input placeholder="Code postal" formControlName="codePostale" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-              <input placeholder="Pays" formControlName="pays" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 md:col-span-2" />
-            </div>
-          </div>
+    <div class="md:col-span-2 flex items-center gap-4 mt-5">
+      <button
+        [disabled]="form.invalid || saving"
+        class="px-5 py-2 rounded-lg bg-orange-600 text-white font-semibold shadow-md
+               hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-5 py-2 rounded-lg border border-orange-300 text-orange-700 font-semibold
+               hover:bg-orange-100 transition"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+  <p *ngIf="error" class="mt-4 text-sm text-orange-600 font-semibold">{{ error }}</p>
+</div>
 
-          <div class="md:col-span-2 flex items-center gap-3 mt-2">
-            <button [disabled]="form.invalid || saving" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
-            <button type="button" (click)="cancel()" class="px-4 py-2 rounded-md border hover:bg-gray-50">Annuler</button>
-          </div>
-        </form>
-        <p *ngIf="error" class="mt-3 text-sm text-red-600">{{ error }}</p>
-      </div>
     </section>
   `
 })
@@ -114,6 +218,7 @@ export class FournisseursListComponent {
   editing = false;
   saving = false;
   error: string | null = null;
+  fournisseurPhotoFile: File | null = null;
 
   form = this.fb.group({
     id: [undefined as number | undefined],
@@ -139,6 +244,7 @@ export class FournisseursListComponent {
 
   startCreate() {
     this.form.reset({ id: undefined, nom: '', prenom: '', mail: '', numTel: '', adresse1: '', adresse2: '', ville: '', codePostale: '', pays: '' });
+    this.fournisseurPhotoFile = null;
     this.editing = true;
   }
 
@@ -178,7 +284,15 @@ export class FournisseursListComponent {
       idEntreprise: this.auth.getEntrepriseId() ?? undefined
     };
     this.api.save(dto).subscribe({
-      next: () => { this.saving = false; this.editing = false; this.load(); },
+      next: (saved) => {
+        const finalize = () => { this.saving = false; this.editing = false; this.load(); this.fournisseurPhotoFile = null; };
+        if (this.fournisseurPhotoFile && saved?.id) {
+          const title = `${dto.nom || ''} ${dto.prenom || ''}`.trim() || 'fournisseur';
+          this.photoApi.upload('fournisseur', saved.id!, this.fournisseurPhotoFile, title).subscribe({ next: finalize, error: finalize });
+        } else {
+          finalize();
+        }
+      },
       error: (err) => { this.saving = false; this.error = err?.error?.message || 'Erreur enregistrement'; }
     });
   }
@@ -192,14 +306,8 @@ export class FournisseursListComponent {
     });
   }
 
-  onFournisseurPhotoChange(f: FournisseurDto, e: Event) {
+  onFournisseurFormPhotoChange(e: Event) {
     const input = e.target as HTMLInputElement;
-    const file = input.files && input.files.length ? input.files[0] : null;
-    if (!file || !f.id) { if (input) input.value = ''; return; }
-    const title = `${f.nom || ''} ${f.prenom || ''}`.trim() || 'fournisseur';
-    this.photoApi.upload('fournisseur', f.id, file, title).subscribe({
-      next: () => { this.load(); if (input) input.value = ''; },
-      error: (err) => { this.error = err?.error?.message || 'Téléversement impossible'; if (input) input.value = ''; }
-    });
+    this.fournisseurPhotoFile = input.files && input.files.length ? input.files[0] : null;
   }
 }

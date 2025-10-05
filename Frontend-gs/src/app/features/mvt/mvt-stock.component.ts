@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MvtStkService, MvtStkDto } from '../../core/services/mvtstk.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ArticleService } from '../../core/services/article.service';
+import { ArticleDto } from '../../models/article.models';
 
 @Component({
   selector: 'app-mvt-stock',
@@ -10,72 +12,139 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section>
-      <h2 class="text-xl font-semibold mb-4">Mouvements de stock</h2>
+    <h2 class="text-xl font-bold mb-6 text-gray-800">Mouvements de stock</h2>
 
-      <form [formGroup]="queryForm" (ngSubmit)="load()" class="flex items-end gap-3 mb-4">
-        <div>
-          <label for="articleId" class="block text-sm font-medium text-gray-700 select-none">ID Article</label>
-          <input id="articleId" type="number" formControlName="articleId" class="mt-1 block w-40 rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-        </div>
-        <button class="px-3 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800">Charger</button>
-      </form>
+<form
+  [formGroup]="queryForm"
+  (ngSubmit)="load()"
+  class="flex items-end gap-4 mb-6"
+>
+  <div>
+    <label for="articleId" class="block text-sm font-semibold text-gray-700 select-none mb-1">Article</label>
+    <select
+      id="articleId"
+      formControlName="articleId"
+      class="mt-1 block w-64 rounded-lg border border-gray-300 bg-beige-50 text-gray-900 shadow-sm
+             focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-gray-400 transition"
+    >
+      <option [ngValue]="0" disabled>-- Sélectionner un article --</option>
+      <option *ngFor="let a of articles" [ngValue]="a.id">{{ a.codeArticle }} - {{ a.designation }}</option>
+    </select>
+  </div>
+  <button
+    class="px-4 py-2 rounded-lg bg-gray-700 text-white font-semibold shadow-md
+           hover:bg-gray-600 transition"
+  >
+    Charger
+  </button>
+</form>
 
-      <div class="mb-3 text-sm" *ngIf="stock !== null">Stock réel: <span class="font-semibold">{{ stock }}</span></div>
+<div class="mb-4 text-sm text-gray-800">
+  Stock réel: <span class="font-semibold">{{ stock }}</span>
+</div>
 
-      <div class="overflow-x-auto bg-white border rounded-xl shadow-sm mb-6">
-        <table class="min-w-full text-left text-sm">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-4 py-3 font-medium text-gray-700">Date</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Type</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Quantité</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let m of mouvements" class="border-t">
-              <td class="px-4 py-3">{{ m.dateMvt }}</td>
-              <td class="px-4 py-3">{{ m.typeMvt }}</td>
-              <td class="px-4 py-3">{{ m.quantite }}</td>
-              <td class="px-4 py-3">{{ m.sourceMvt }}</td>
-            </tr>
-            <tr *ngIf="mouvements.length === 0" class="border-t">
-              <td colspan="4" class="px-4 py-6 text-center text-gray-500">Aucun mouvement.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+<div class="overflow-x-auto bg-beige-50 border border-gray-300 rounded-xl shadow-md mb-8">
+  <table class="min-w-full text-left text-sm font-semibold text-gray-800">
+    <thead class="bg-gray-100 border-b border-gray-300">
+      <tr>
+        <th class="px-6 py-4">Date</th>
+        <th class="px-6 py-4">Type</th>
+        <th class="px-6 py-4">Quantité</th>
+        <th class="px-6 py-4">Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let m of mouvements" class="border-t border-gray-200 hover:bg-gray-100 transition-colors duration-200">
+        <td class="px-6 py-4">{{ m.dateMvt }}</td>
+        <td class="px-6 py-4">{{ m.typeMvt }}</td>
+        <td class="px-6 py-4">{{ m.quantite }}</td>
+        <td class="px-6 py-4">{{ m.sourceMvt }}</td>
+      </tr>
+      <tr *ngIf="mouvements.length === 0" class="border-t border-gray-200">
+        <td colspan="4" class="px-6 py-8 text-center text-gray-500 italic">
+          Aucun mouvement.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <form [formGroup]="entreeForm" (ngSubmit)="doEntree()" class="bg-white border rounded-xl shadow-sm p-4">
-          <h3 class="font-semibold mb-3">Entrée</h3>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 select-none">Quantité</label>
-            <input type="number" formControlName="quantite" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
-          <button [disabled]="entreeForm.invalid" class="mt-3 px-3 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-700">Valider</button>
-        </form>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <form
+    [formGroup]="entreeForm"
+    (ngSubmit)="doEntree()"
+    class="bg-beige-50 border border-gray-300 rounded-xl shadow-md p-6"
+  >
+    <h3 class="font-semibold mb-4 text-gray-800">Entrée</h3>
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 select-none mb-1">Quantité</label>
+      <input
+        type="number"
+        formControlName="quantite"
+        class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-gray-400 transition"
+      />
+    </div>
+    <button
+      [disabled]="entreeForm.invalid"
+      class="mt-4 px-4 py-2 rounded-lg bg-gray-700 text-white font-semibold shadow-md
+             hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+    >
+      Valider
+    </button>
+  </form>
 
-        <form [formGroup]="sortieForm" (ngSubmit)="doSortie()" class="bg-white border rounded-xl shadow-sm p-4">
-          <h3 class="font-semibold mb-3">Sortie</h3>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 select-none">Quantité</label>
-            <input type="number" formControlName="quantite" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
-          <button [disabled]="sortieForm.invalid" class="mt-3 px-3 py-2 rounded-md bg-rose-600 text-white hover:bg-rose-700">Valider</button>
-        </form>
+  <form
+    [formGroup]="sortieForm"
+    (ngSubmit)="doSortie()"
+    class="bg-beige-50 border border-gray-300 rounded-xl shadow-md p-6"
+  >
+    <h3 class="font-semibold mb-4 text-gray-800">Sortie</h3>
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 select-none mb-1">Quantité</label>
+      <input
+        type="number"
+        formControlName="quantite"
+        class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-gray-400 transition"
+      />
+    </div>
+    <button
+      [disabled]="sortieForm.invalid"
+      class="mt-4 px-4 py-2 rounded-lg bg-gray-700 text-white font-semibold shadow-md
+             hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+    >
+      Valider
+    </button>
+  </form>
 
-        <form [formGroup]="correctionForm" (ngSubmit)="doCorrection()" class="bg-white border rounded-xl shadow-sm p-4">
-          <h3 class="font-semibold mb-3">Correction</h3>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 select-none">Quantité (+/-)</label>
-            <input type="number" formControlName="quantite" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-          </div>
-          <button [disabled]="correctionForm.invalid" class="mt-3 px-3 py-2 rounded-md bg-indigo-600 text-white hover:bg-indigo-700">Valider</button>
-        </form>
-      </div>
+  <form
+    [formGroup]="correctionForm"
+    (ngSubmit)="doCorrection()"
+    class="bg-beige-50 border border-gray-300 rounded-xl shadow-md p-6"
+  >
+    <h3 class="font-semibold mb-4 text-gray-800">Correction</h3>
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 select-none mb-1">Quantité (+/-)</label>
+      <input
+        type="number"
+        formControlName="quantite"
+        class="mt-1 block w-full rounded-lg border border-gray-300 bg-white text-gray-900 shadow-sm
+               focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-gray-400 transition"
+      />
+    </div>
+    <button
+      [disabled]="correctionForm.invalid"
+      class="mt-4 px-4 py-2 rounded-lg bg-gray-700 text-white font-semibold shadow-md
+             hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+    >
+      Valider
+    </button>
+  </form>
+</div>
 
-      <p *ngIf="error" class="mt-4 text-sm text-red-600">{{ error }}</p>
+<p *ngIf="error" class="mt-6 text-sm text-red-600 font-semibold">{{ error }}</p>
+
     </section>
   `
 })
@@ -83,6 +152,7 @@ export class MvtStockComponent {
   private api = inject(MvtStkService);
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
+  private articleService = inject(ArticleService);
 
   queryForm = this.fb.group({ articleId: [0, [Validators.required]] });
   entreeForm = this.fb.group({ quantite: [0, [Validators.required, Validators.min(0.000001)]] });
@@ -92,6 +162,9 @@ export class MvtStockComponent {
   mouvements: MvtStkDto[] = [];
   stock: number | null = null;
   error: string | null = null;
+  articles: ArticleDto[] = [];
+
+  constructor() { this.loadArticles(); }
 
   load() {
     this.error = null;
@@ -99,6 +172,13 @@ export class MvtStockComponent {
     if (!id) { this.mouvements = []; this.stock = null; return; }
     this.api.stockReelArticle(id).subscribe({ next: (s) => this.stock = s, error: (e) => this.error = e?.error?.message || 'Erreur stock' });
     this.api.mvtStkArticle(id).subscribe({ next: (list) => this.mouvements = list || [], error: (e) => this.error = e?.error?.message || 'Erreur liste' });
+  }
+
+  private loadArticles() {
+    this.articleService.findAll().subscribe({
+      next: (list) => this.articles = list || [],
+      error: () => this.articles = []
+    });
   }
 
   doEntree() {

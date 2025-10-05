@@ -10,56 +10,102 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section>
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-semibold">Ventes</h2>
-        <button (click)="startCreate()" class="px-3 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800">Nouvelle vente</button>
-      </div>
+    <div class="flex items-center justify-between mb-6">
+  <h2 class="text-xl font-bold text-purple-900">Ventes</h2>
+  <button
+    (click)="startCreate()"
+    class="px-4 py-2 rounded-lg bg-purple-700 bg-opacity-80 text-white font-semibold
+           shadow-md transition duration-300 hover:bg-opacity-100 focus:outline-none focus:ring-2 focus:ring-purple-500"
+  >
+    Nouvelle vente
+  </button>
+</div>
 
-      <div class="overflow-x-auto bg-white border rounded-xl shadow-sm">
-        <table class="min-w-full text-left text-sm">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-4 py-3 font-medium text-gray-700">Code</th>
-              <th class="px-4 py-3 font-medium text-gray-700">Commentaire</th>
-              <th class="px-4 py-3 font-medium text-gray-700 w-40">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let v of ventes" class="border-t">
-              <td class="px-4 py-3">{{ v.code }}</td>
-              <td class="px-4 py-3">{{ v.commentaire }}</td>
-              <td class="px-4 py-3 space-x-2">
-                <button (click)="remove(v)" class="px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">Supprimer</button>
-              </td>
-            </tr>
-            <tr *ngIf="ventes.length === 0" class="border-t">
-              <td colspan="3" class="px-4 py-6 text-center text-gray-500">Aucune vente.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+<div class="overflow-x-auto bg-beige-50 border border-purple-200 rounded-xl shadow-lg">
+  <table class="min-w-full text-left text-sm font-semibold text-purple-900">
+    <thead class="bg-purple-100 bg-opacity-40 border-b border-purple-300">
+      <tr>
+        <th class="px-6 py-4">Code</th>
+        <th class="px-6 py-4">Commentaire</th>
+        <th class="px-6 py-4 w-44">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let v of ventes"
+        class="border-t border-purple-200 hover:bg-purple-100 hover:bg-opacity-30 transition-colors duration-200"
+      >
+        <td class="px-6 py-4 align-middle">{{ v.code }}</td>
+        <td class="px-6 py-4 align-middle">{{ v.commentaire }}</td>
+        <td class="px-6 py-4 align-middle">
+          <button
+            (click)="remove(v)"
+            class="inline-flex items-center justify-center w-32 px-3 py-2 rounded-lg border border-red-500 bg-white text-red-600 font-semibold
+                   hover:bg-red-600 hover:text-white transition-colors duration-200"
+          >
+            Supprimer
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="ventes.length === 0" class="border-t border-purple-200">
+        <td colspan="3" class="px-6 py-8 text-center text-purple-600 italic">
+          Aucune vente.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-sm p-4">
-        <h3 class="font-semibold mb-4">Créer une vente</h3>
-        <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="code" class="block text-sm font-medium text-gray-700 select-none">Code <span class="text-red-600">*</span></label>
-            <input id="code" formControlName="code" type="text" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
-            <div class="mt-1 text-sm text-red-600" *ngIf="form.get('code')?.touched && form.get('code')?.invalid">
-              <span *ngIf="form.get('code')?.errors?.['required']">Code requis.</span>
-            </div>
-          </div>
-          <div class="md:col-span-2">
-            <label for="commentaire" class="block text-sm font-medium text-gray-700 select-none">Commentaire</label>
-            <textarea id="commentaire" formControlName="commentaire" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900"></textarea>
-          </div>
-          <div class="md:col-span-2 flex items-center gap-3 mt-2">
-            <button [disabled]="form.invalid || saving" class="px-4 py-2 rounded-md bg-gray-900 text-white hover:bg-gray-800 disabled:opacity-50">{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</button>
-            <button type="button" (click)="cancel()" class="px-4 py-2 rounded-md border hover:bg-gray-50">Annuler</button>
-          </div>
-        </form>
-        <p *ngIf="error" class="mt-3 text-sm text-red-600">{{ error }}</p>
+
+      <div *ngIf="editing" class="mt-6 bg-white border rounded-xl shadow-md p-6">
+  <h3 class="font-bold mb-5 text-orange-700 text-lg">Créer une vente</h3>
+  <form [formGroup]="form" (ngSubmit)="save()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label for="code" class="block text-sm font-semibold text-orange-600 select-none mb-1">
+        Code <span class="text-orange-500">*</span>
+      </label>
+      <input
+        id="code"
+        formControlName="code"
+        type="text"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+      />
+      <div class="mt-1 text-sm text-orange-600" *ngIf="form.get('code')?.touched && form.get('code')?.invalid">
+        <span *ngIf="form.get('code')?.errors?.['required']">Code requis.</span>
       </div>
+    </div>
+    <div class="md:col-span-2">
+      <label for="commentaire" class="block text-sm font-semibold text-orange-600 select-none mb-1">Commentaire</label>
+      <textarea
+        id="commentaire"
+        formControlName="commentaire"
+        rows="3"
+        class="mt-1 block w-full rounded-lg border border-orange-300 bg-orange-50 placeholder-orange-300 text-orange-900
+               shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition resize-none"
+      ></textarea>
+    </div>
+    <div class="md:col-span-2 flex items-center gap-4 mt-5">
+      <button
+        [disabled]="form.invalid || saving"
+        class="px-5 py-2 rounded-lg bg-orange-600 text-white font-semibold shadow-md
+               hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+      >
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-5 py-2 rounded-lg border border-orange-300 text-orange-700 font-semibold
+               hover:bg-orange-100 transition"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+  <p *ngIf="error" class="mt-4 text-sm text-orange-600 font-semibold">{{ error }}</p>
+</div>
+
     </section>
   `
 })

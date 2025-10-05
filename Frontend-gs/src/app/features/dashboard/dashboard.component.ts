@@ -8,7 +8,7 @@ import { ArticleDto } from '../../models/article.models';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section class="max-w-7xl mx-auto px-4 py-8">
+    <section class="max-w-7xl mx-auto px-4 py-8 ">
       <h1 class="text-2xl font-semibold mb-6">Articles</h1>
 
       <div *ngIf="loading" class="text-gray-600">Loading articles...</div>

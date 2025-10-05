@@ -20,7 +20,7 @@ import { AuthService } from './core/services/auth.service';
               <a routerLink="/register" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gray-900 text-white hover:bg-gray-800">Sign up</a>
             </ng-container>
             <ng-template #logged>
-              <button (click)="onLogout()" class="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 hover:bg-gray-50">Logout</button>
+              <button (click)="onLogout()" class="inline-flex items-center px-3 py-1.5 rounded-md bg-red-600 text-white border border-red-600 hover:bg-red-700">Logout</button>
             </ng-template>
           </nav>
         </div>
@@ -30,8 +30,8 @@ import { AuthService } from './core/services/auth.service';
         <router-outlet />
       </main>
 
-      <footer class="border-t bg-white">
-        <div class="max-w-7xl mx-auto px-4 py-6 text-sm text-gray-500">© {{ year }} GS Manager</div>
+      <footer class="bg-black">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-sm text-[beige]">© {{ year }} GS Manager</div>
       </footer>
     </div>
   `

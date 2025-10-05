@@ -4,6 +4,8 @@ import { ReactiveFormsModule, FormBuilder, Validators, FormControl } from '@angu
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommandeClientService, CommandeClientDto } from '../../../core/services/commande-client.service';
 import { LigneCommandeClientDto } from '../../../models/ligne-commande-client.models';
+import { ClientService } from '../../../core/services/client.service';
+import { ClientDto } from '../../../models/client.models';
 
 @Component({
   selector: 'app-commande-client-detail',
@@ -31,10 +33,18 @@ import { LigneCommandeClientDto } from '../../../models/ligne-commande-client.mo
         </div>
 
         <div class="bg-white border rounded-xl shadow-sm p-4">
-          <div class="text-sm text-gray-600">Client ID</div>
-          <div class="mt-1 font-medium">{{ commande?.client?.id || '-' }}</div>
+          <div class="text-sm text-gray-600">Client</div>
+          <div class="mt-1 font-medium">
+            <ng-container *ngIf="commande?.client; else noClient">
+              {{ commande?.client?.nom }} {{ commande?.client?.prenom }}
+            </ng-container>
+            <ng-template #noClient>-</ng-template>
+          </div>
           <div class="mt-3 flex gap-2">
-            <input type="number" [formControl]="clientCtrl" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <select [formControl]="clientCtrl" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+              <option [ngValue]="null" disabled>-- Sélectionner un client --</option>
+              <option *ngFor="let c of clients" [ngValue]="c.id">{{ c.nom }} {{ c.prenom }}</option>
+            </select>
             <button (click)="applyClient()" class="px-3 py-2 rounded-md border hover:bg-gray-50">Changer</button>
           </div>
         </div>
@@ -89,10 +99,12 @@ export class CommandeClientDetailComponent {
   private route = inject(ActivatedRoute);
   private api = inject(CommandeClientService);
   private fb = inject(FormBuilder);
+  private clientService = inject(ClientService);
 
   id = Number(this.route.snapshot.paramMap.get('id'));
   commande: CommandeClientDto | null = null;
   lignes: LigneCommandeClientDto[] = [];
+  clients: ClientDto[] = [];
 
   etatCtrl = new FormControl<'EN_PREPARATION' | 'VALIDEE' | 'LIVREE'>('EN_PREPARATION');
   clientCtrl = new FormControl<number | null>(null);
@@ -102,7 +114,7 @@ export class CommandeClientDetailComponent {
   message: string | null = null;
   error: string | null = null;
 
-  constructor() { this.loadAll(); }
+  constructor() { this.loadAll(); this.loadClients(); }
 
   private loadAll() {
     if (!this.id) return;
@@ -113,6 +125,13 @@ export class CommandeClientDetailComponent {
     this.api.lignes(this.id).subscribe({
       next: (l) => { this.lignes = l || []; this.quantiteCtrls = this.lignes.map(() => new FormControl<number | null>(null)); this.articleCtrls = this.lignes.map(() => new FormControl<number | null>(null)); },
       error: () => this.error = 'Lignes introuvables'
+    });
+  }
+
+  private loadClients() {
+    this.clientService.findAll().subscribe({
+      next: (data) => this.clients = data || [],
+      error: () => this.clients = []
     });
   }
 

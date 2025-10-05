@@ -4,6 +4,8 @@ import { ReactiveFormsModule, FormBuilder, FormControl } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommandeFournisseurService, CommandeFournisseurDto } from '../../../core/services/commande-fournisseur.service';
 import { LigneCommandeFournisseurDto } from '../../../models/ligne-commande-fournisseur.models';
+import { FournisseurService } from '../../../core/services/fournisseur.service';
+import { FournisseurDto } from '../../../models/fournisseur.models';
 
 @Component({
   selector: 'app-commande-fournisseur-detail',
@@ -31,10 +33,18 @@ import { LigneCommandeFournisseurDto } from '../../../models/ligne-commande-four
         </div>
 
         <div class="bg-white border rounded-xl shadow-sm p-4">
-          <div class="text-sm text-gray-600">Fournisseur ID</div>
-          <div class="mt-1 font-medium">{{ commande?.fournisseur?.id || '-' }}</div>
+          <div class="text-sm text-gray-600">Fournisseur</div>
+          <div class="mt-1 font-medium">
+            <ng-container *ngIf="commande?.fournisseur; else noFour">
+              {{ commande?.fournisseur?.nom }} {{ commande?.fournisseur?.prenom }}
+            </ng-container>
+            <ng-template #noFour>-</ng-template>
+          </div>
           <div class="mt-3 flex gap-2">
-            <input type="number" [formControl]="fournisseurCtrl" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900" />
+            <select [formControl]="fournisseurCtrl" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+              <option [ngValue]="null" disabled>-- Sélectionner un fournisseur --</option>
+              <option *ngFor="let f of fournisseurs" [ngValue]="f.id">{{ f.nom }} {{ f.prenom }}</option>
+            </select>
             <button (click)="applyFournisseur()" class="px-3 py-2 rounded-md border hover:bg-gray-50">Changer</button>
           </div>
         </div>
@@ -89,10 +99,12 @@ export class CommandeFournisseurDetailComponent {
   private route = inject(ActivatedRoute);
   private api = inject(CommandeFournisseurService);
   private fb = inject(FormBuilder);
+  private fournisseurService = inject(FournisseurService);
 
   id = Number(this.route.snapshot.paramMap.get('id'));
   commande: CommandeFournisseurDto | null = null;
   lignes: LigneCommandeFournisseurDto[] = [];
+  fournisseurs: FournisseurDto[] = [];
 
   etatCtrl = new FormControl<'EN_PREPARATION' | 'VALIDEE' | 'LIVREE'>('EN_PREPARATION');
   fournisseurCtrl = new FormControl<number | null>(null);
@@ -102,7 +114,7 @@ export class CommandeFournisseurDetailComponent {
   message: string | null = null;
   error: string | null = null;
 
-  constructor() { this.loadAll(); }
+  constructor() { this.loadAll(); this.loadFournisseurs(); }
 
   private loadAll() {
     if (!this.id) return;
@@ -113,6 +125,13 @@ export class CommandeFournisseurDetailComponent {
     this.api.lignes(this.id).subscribe({
       next: (l) => { this.lignes = l || []; this.quantiteCtrls = this.lignes.map(() => new FormControl<number | null>(null)); this.articleCtrls = this.lignes.map(() => new FormControl<number | null>(null)); },
       error: () => this.error = 'Lignes introuvables'
+    });
+  }
+
+  private loadFournisseurs() {
+    this.fournisseurService.findAll().subscribe({
+      next: (data) => this.fournisseurs = data || [],
+      error: () => this.fournisseurs = []
     });
   }
 
