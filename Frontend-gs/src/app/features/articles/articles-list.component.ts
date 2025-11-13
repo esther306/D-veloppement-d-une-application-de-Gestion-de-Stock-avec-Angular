@@ -17,16 +17,24 @@ import { PhotoService } from '../../core/services/photo.service';
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <section>
-    <div class="flex items-center justify-between mb-6">
-  <h2 class="text-xl font-bold text-red-900">Articles</h2>
-  <button
-    (click)="startCreate()"
-    class="px-4 py-2 rounded-lg bg-red-600 bg-red-600/80 text-white font-semibold
-           shadow-md transition duration-300 hover:bg-red-600/100 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-  >
-    Nouvel article
-  </button>
+    <div class="flex flex-col mb-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-red-900">Articles</h2>
+      <p class="text-sm text-gray-600 mt-1">
+        Créez d’abord une <span class="font-medium text-red-700">catégorie</span> si elle n’existe pas encore, afin de pouvoir la sélectionner lors de la création d’un nouvel article.
+      </p>
+    </div>
+    <button
+      (click)="startCreate()"
+      class="px-4 py-2 rounded-lg bg-red-600 bg-red-600/80 text-white font-semibold
+             shadow-md transition duration-300 hover:bg-red-600/100 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+    >
+      Nouvel article
+    </button>
+  </div>
 </div>
+
 
 
       <div class="bg-white border rounded-xl shadow-md p-6 mb-6">
@@ -260,7 +268,7 @@ import { PhotoService } from '../../core/services/photo.service';
       </div>
     </div>
     <div>
-      <label for="prixUnitaireHt" class="block text-sm font-semibold text-orange-600 select-none mb-1">Prix HT</label>
+      <label for="prixUnitaireHt" class="block text-sm font-semibold text-orange-600 select-none mb-1">Prix HT <span class="text-orange-500">*</span></label>
       <input
         id="prixUnitaireHt"
         formControlName="prixUnitaireHt"
@@ -275,7 +283,7 @@ import { PhotoService } from '../../core/services/photo.service';
       </div>
     </div>
     <div>
-      <label for="tauxTva" class="block text-sm font-semibold text-orange-600 select-none mb-1">TVA</label>
+      <label for="tauxTva" class="block text-sm font-semibold text-orange-600 select-none mb-1">TVA<span class="text-orange-500">*</span></label>
       <input
         id="tauxTva"
         formControlName="tauxTva"
